@@ -1,4 +1,5 @@
 const state = { trend: [], last: null };
+const SOURCE_KMA = "Korea Meteorological Administration (KMA)";
 const $ = (id) => document.getElementById(id);
 const stamp = () => new Date().toLocaleTimeString("ko-KR", { hour12: false });
 
@@ -23,7 +24,7 @@ function render(d) {
   $("s-wind").textContent = `${d.wind_ms.toFixed(1)} m/s`;
   $("s-status").textContent = d.status;
   $("s-loc").textContent = `${d.location} · ${d.observed_at.replace("T", " ")}`;
-  $("s-src").textContent = d.source === "kma" ? "출처: 기상청 Open API" : "출처: 데모 데이터";
+  $("s-src").textContent = d.source === "kma" ? `출처: ${SOURCE_KMA}` : "출처: 데모 데이터";
   $("analysis").textContent = analyze(d);
 }
 
@@ -75,7 +76,8 @@ async function syncWeather() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const d = await res.json();
     render(d);
-    log(`동기화 완료 · ${d.temperature_c.toFixed(1)}°C · ${d.status} · source=${d.source}`, "OK");
+    log(`동기화 완료 · ${d.temperature_c.toFixed(1)}°C · ${d.status}`, "OK");
+    log(`데이터 출처: ${d.source === "kma" ? SOURCE_KMA : "데모 데이터 (실측 아님)"}`);
     if (d.log_id !== null) log(`weather_logs 적재 완료 (id=${d.log_id})`, "OK");
     if (d.note) log(d.note, "WARN");
     await loadHistory();
@@ -101,7 +103,7 @@ function generateReport() {
     `풍속      : ${d.wind_ms.toFixed(1)} m/s`,
     `강수      : ${d.precipitation_type} (${d.precipitation_mm}mm)`,
     `상태      : ${d.status}`,
-    `데이터    : ${d.source === "kma" ? "기상청 Open API" : "데모 데이터"}`,
+    `데이터    : ${d.source === "kma" ? SOURCE_KMA : "데모 데이터"}`,
     "",
     analyze(d),
   ];
