@@ -42,12 +42,11 @@ def dashboard() -> FileResponse:
 
 @app.get("/api/weather")
 def api_weather(
-    lat: float = Query(DEFAULT_LOCATION["lat"], ge=-90, le=90),
-    lon: float = Query(DEFAULT_LOCATION["lon"], ge=-180, le=180),
+    nx: int = Query(DEFAULT_LOCATION["nx"], ge=1, le=149, description="기상청 격자 X"),
+    ny: int = Query(DEFAULT_LOCATION["ny"], ge=1, le=253, description="기상청 격자 Y"),
     save: bool = Query(True, description="조회 결과를 weather_logs에 적재할지 여부"),
 ) -> dict:
-    data = get_current_weather(lat, lon)
-    is_default = (lat, lon) == (DEFAULT_LOCATION["lat"], DEFAULT_LOCATION["lon"])
+    data = get_current_weather(nx, ny)
     log_id = None
     if save:
         log_id = insert_weather_log(
@@ -55,10 +54,11 @@ def api_weather(
             condition=data["status"],
             timestamp=data["observed_at"],
         )
+    is_default = (nx, ny) == (DEFAULT_LOCATION["nx"], DEFAULT_LOCATION["ny"])
     return {
-        "location": DEFAULT_LOCATION["name"] if is_default else "사용자 지정 좌표",
-        "lat": lat,
-        "lon": lon,
+        "location": DEFAULT_LOCATION["name"] if is_default else f"격자 ({nx}, {ny})",
+        "nx": nx,
+        "ny": ny,
         "log_id": log_id,
         **data,
     }
