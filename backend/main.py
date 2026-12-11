@@ -48,7 +48,8 @@ def api_weather(
 ) -> dict:
     data = get_current_weather(nx, ny)
     log_id = None
-    if save:
+    # 데모 데이터(실측 아님)는 weather_logs에 적재하지 않는다.
+    if save and data["source"] == "kma":
         log_id = insert_weather_log(
             temperature=data["temperature_c"],
             condition=data["status"],

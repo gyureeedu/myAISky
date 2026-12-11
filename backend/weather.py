@@ -137,6 +137,7 @@ def get_current_weather(nx: int = DEFAULT_LOCATION["nx"], ny: int = DEFAULT_LOCA
         return {**demo_current(), "note": "KMA_SERVICE_KEY 미설정 - 데모 데이터입니다."}
     try:
         return fetch_kma_current(nx, ny, key)
-    except Exception as exc:  # 키 값이 로그/응답에 새지 않도록 예외 타입만 기록
-        logger.warning("KMA 호출 실패 (%s)", type(exc).__name__)
+    except Exception as exc:  # 키 값이 로그/응답에 새지 않도록 예외 타입과 HTTP 상태코드만 기록
+        status = getattr(getattr(exc, "response", None), "status_code", None)
+        logger.warning("KMA 호출 실패 (%s, HTTP %s)", type(exc).__name__, status or "-")
         return {**demo_current(), "note": f"기상청 API 호출 실패({type(exc).__name__}) - 데모 데이터입니다."}
